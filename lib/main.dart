@@ -1,57 +1,111 @@
-import 'dart:io';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+void main() => runApp(MyApp());
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  File? file;
-  FilePickerResult? result;
-
+class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('File Picker cc')),
-      body: Center(
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (file != null || result != null) ...[
-            if (kIsWeb) ...[
-              Image.memory(
-                result!.files.first.bytes!,
-                height: 350,
-                width: 350,
-                fit: BoxFit.fill,
-              ),
-            ] else ...[
-              Image.file(file!, height: 150, width: 150, fit: BoxFit.fill),
-            ],
-            const SizedBox(height: 8),
-          ],
-          ElevatedButton(
-            onPressed: () async {
-              try {
-                result = await FilePicker.platform.pickFiles();
-                if (result != null) {
-                  if (!kIsWeb) {
-                    file = File(result!.files.single.path!);
-                  }
-                  setState(() {});
-                } else {
-                  // User canceled the picker
-                }
-              } catch (_) {}
-            },
-            child: const Text('Pick File'),
-          ),
-        ]),
+    return MaterialApp(
+      home: HomePage(),
+      theme: ThemeData(
+        brightness: Brightness.dark,
       ),
     );
   }
 }
+
+class HomePage extends StatefulWidget {
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  var _formKey = GlobalKey<FormState>();
+  var isLoading = false;
+
+  void _submit() {
+    final isValid = _formKey.currentState?.validate();
+    if (!isValid!) {
+            return;
+    }else{
+      print("information is Validated");
+    }
+    _formKey.currentState?.save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Form Validation"),
+        leading: Icon(Icons.filter_vintage),
+      ),
+      //body
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        //form
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: <Widget>[
+              Text(
+                "Form-Validation In Flutter ",
+                style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+              ),
+              //styling
+              SizedBox(
+                height: MediaQuery.of(context).size.width * 0.1,
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'E-Mail'),
+                keyboardType: TextInputType.emailAddress,
+                onFieldSubmitted: (value) {
+                  //Validator
+                },
+                validator: (value) {
+                  if (value!.isEmpty ||
+                      !RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                          .hasMatch(value!)) {
+                    return 'Enter a valid email!';
+                  }
+                  return null;
+                },
+              ),
+              //box styling
+              SizedBox(
+                height: MediaQuery.of(context).size.width * 0.1,
+              ),
+              //text input
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Password'),
+                keyboardType: TextInputType.emailAddress,
+                onFieldSubmitted: (value) {},
+                obscureText: true,
+                validator: (value) {
+                  if (value!.isEmpty) {
+                    return 'Enter a valid password!';
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(
+                height: MediaQuery.of(context).size.width * 0.1,
+              ),
+              ElevatedButton(
+
+                child: Text(
+                  "Submit",
+                  style: TextStyle(
+                    fontSize: 24.0,
+                  ),
+                ),
+                onPressed: () => _submit(),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+//https://github.com/malkthere/Form-Validation-.git
