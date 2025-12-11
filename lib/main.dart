@@ -1,72 +1,57 @@
 import 'dart:io';
-
-import 'package:filemanagment/PdfPreviewPage.dart';
-import 'package:filemanagment/pdfiles.dart';
-import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:permission_handler/permission_handler.dart';
-
-import 'package:path_provider/path_provider.dart';
-String x="";
-
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+import 'package:flutter/material.dart';
 
 
-  final String title;
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-  Textfiles fileobj = Textfiles();
-
-
-  String text = "Your text to display below image";
+class _HomePageState extends State<HomePage> {
+  File? file;
+  FilePickerResult? result;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Sales Bill"),),
-      body: Column(
-        children: [
-          Image.asset("assets/phone.png"),
-          Text(text),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: (){
-          Navigator.of(context).push(MaterialPageRoute(builder: (context){
-            return  PdfPreviewPage(text);
-          }));
-        },
-        child: const Icon(Icons.picture_as_pdf_sharp),
+      appBar: AppBar(title: const Text('File Picker cc')),
+      body: Center(
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          if (file != null || result != null) ...[
+            if (kIsWeb) ...[
+              Image.memory(
+                result!.files.first.bytes!,
+                height: 350,
+                width: 350,
+                fit: BoxFit.fill,
+              ),
+            ] else ...[
+              Image.file(file!, height: 150, width: 150, fit: BoxFit.fill),
+            ],
+            const SizedBox(height: 8),
+          ],
+          ElevatedButton(
+            onPressed: () async {
+              try {
+                result = await FilePicker.platform.pickFiles();
+                if (result != null) {
+                  if (!kIsWeb) {
+                    file = File(result!.files.single.path!);
+                  }
+                  setState(() {});
+                } else {
+                  // User canceled the picker
+                }
+              } catch (_) {}
+            },
+            child: const Text('Pick File'),
+          ),
+        ]),
       ),
     );
   }
-  }
+}
